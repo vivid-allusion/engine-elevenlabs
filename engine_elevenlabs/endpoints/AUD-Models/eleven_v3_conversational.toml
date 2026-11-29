@@ -1,0 +1,118 @@
+id = "eleven_v3_conversational"
+label = "ElevenLabs v3 Conversational"
+category = "AUD"
+platform = "elevenlabs"
+endpoint = "elevenlabs/eleven_v3_conversational"
+description = "Text to speech with ElevenLabs v3 Conversational"
+
+[pricing]
+note = "unset — take the price from the provider's own pricing page before shipping"
+
+[general]
+kind = "audio"
+
+[params.stability]
+label = "Stability"
+type = "number"
+default = 0.5
+min = 0
+max = 1
+note = "Determines how stable the voice is and the randomness between each generation. Lower values introduce broader emotional range for the voice. Higher values can result in a monotonous voice with limited emotion."
+
+[params.similarity_boost]
+label = "Similarity boost"
+type = "number"
+default = 0.75
+min = 0
+max = 1
+note = "Determines how closely the AI should adhere to the original voice when attempting to replicate it."
+
+[params.voice_id]
+label = "Voice ID"
+type = "text"
+default = "aMSt68OGf4xUZAnLpTU8"
+note = "ID of the voice to be used (path parameter). The default is Juniper."
+
+[params.output_format]
+label = "Output format"
+type = "select"
+default = "mp3_44100_128"
+options = [
+  { value = "alaw_8000", label = "alaw_8000" },
+  { value = "mp3_22050_32", label = "mp3_22050_32" },
+  { value = "mp3_24000_48", label = "mp3_24000_48" },
+  { value = "mp3_44100_128", label = "mp3_44100_128" },
+  { value = "mp3_44100_192", label = "mp3_44100_192" },
+  { value = "mp3_44100_32", label = "mp3_44100_32" },
+  { value = "mp3_44100_64", label = "mp3_44100_64" },
+  { value = "mp3_44100_96", label = "mp3_44100_96" },
+  { value = "opus_48000_128", label = "opus_48000_128" },
+  { value = "opus_48000_192", label = "opus_48000_192" },
+  { value = "opus_48000_32", label = "opus_48000_32" },
+  { value = "opus_48000_64", label = "opus_48000_64" },
+  { value = "opus_48000_96", label = "opus_48000_96" },
+  { value = "pcm_16000", label = "pcm_16000" },
+  { value = "pcm_22050", label = "pcm_22050" },
+  { value = "pcm_24000", label = "pcm_24000" },
+  { value = "pcm_32000", label = "pcm_32000" },
+  { value = "pcm_44100", label = "pcm_44100" },
+  { value = "pcm_48000", label = "pcm_48000" },
+  { value = "pcm_8000", label = "pcm_8000" },
+  { value = "ulaw_8000", label = "ulaw_8000" },
+  { value = "wav_16000", label = "wav_16000" },
+  { value = "wav_22050", label = "wav_22050" },
+  { value = "wav_24000", label = "wav_24000" },
+  { value = "wav_32000", label = "wav_32000" },
+  { value = "wav_44100", label = "wav_44100" },
+]
+note = "Output format of the generated audio, codec_sample_rate_bitrate."
+
+[params.use_speaker_boost]
+label = "Speaker boost"
+type = "boolean"
+note = "Boosts the similarity to the original speaker, at slightly higher latency."
+
+[params.style]
+label = "Style"
+type = "number"
+min = 0
+max = 1
+note = "Determines the style exaggeration of the voice. Anything other than 0 consumes additional computational resources and might increase latency."
+
+[params.speed]
+label = "Speed"
+type = "number"
+note = "Adjusts the speed of the voice. 1.0 is the default speed, below 1.0 slows the speech down, above 1.0 speeds it up."
+
+[params.language_code]
+label = "Language code"
+type = "text"
+note = "ISO 639-1 language code used to enforce a language for the model and text normalization. Ignored if the model does not support it."
+
+[params.seed]
+label = "Seed"
+type = "integer"
+min = 0
+max = 4294967295
+note = "Best-effort deterministic sampling: the same seed and parameters should return the same result. Determinism is not guaranteed."
+
+[params.previous_text]
+label = "Previous text"
+type = "text"
+note = "The text that came before this request, to improve continuity when concatenating generations."
+
+[params.next_text]
+label = "Next text"
+type = "text"
+note = "The text that comes after this request, to improve continuity when concatenating generations."
+
+[params.apply_text_normalization]
+label = "Text normalization"
+type = "select"
+default = "auto"
+options = [
+  { value = "auto", label = "auto" },
+  { value = "on", label = "on" },
+  { value = "off", label = "off" },
+]
+note = "'auto' lets the system decide whether to normalize text (e.g. spell out numbers); 'on' always does; 'off' never does."

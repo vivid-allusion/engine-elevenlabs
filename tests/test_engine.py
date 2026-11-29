@@ -1,0 +1,116 @@
+"""The engine's own behaviour, with the provider faked.
+
+The shared conformance suite asserts the fleet contract; this file keeps the
+provider-specific promise: a happy path, a refused empty prompt, and a failure
+reported per file.
+"""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from engine_elevenlabs import Engine, EngineError, InputFile  # noqa: E402
+from engine_elevenlabs.catalog import load_catalog  # noqa: E402
+from engine_elevenlabs.transport import ProviderError  # noqa: E402
+
+MP3 = b"ID3\x04\x00" + b"speech"
+WAV = b"RIFF\x24\x00\x00\x00WAVEfmt " + b"speech"
+VOICE = "aMSt68OGf4xUZAnLpTU8"
+MODEL = "elevenlabs/eleven_v3"
+
+
+class FakeClient:
+    def __init__(self, script):
+        self.script = list(script)
+        self.calls = []
+
+    def request_bytes(self, method, path, payload=None, *, headers=None, params=None):
+        self.calls.append({"method": method, "path": path, "payload": payload, "params": params})
+        if not self.script:
+            raise AssertionError("unexpected extra request")
+        response = self.script.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+
+def make_engine(tmp_path, monkeypatch, client, **parameters):
+    monkeypatch.setattr(Engine, "_client", lambda self: client)
+    spec = load_catalog().get(MODEL)
+    defaults = {k: v["default"] for k, v in spec.params.items() if "default" in v}
+    profile = {
+        "platform": "elevenlabs",
+        "endpoint": MODEL,
+        "media_type": "audio",
+        "parameters": {**defaults, **parameters},
+        "retry_on_429": 0,
+    }
+    return Engine(profile, tmp_path, api_key="test-key")
+
+
+def an_input(tmp_path, prompt="a paper lantern"):
+    path = tmp_path / "input.md"
+    path.write_text(prompt + "\n")
+    return InputFile(path=path, prompt=prompt)
+
+
+def test_a_good_run_saves_the_speech_as_mp3(tmp_path, monkeypatch):
+    client = FakeClient([MP3])
+    results = make_engine(tmp_path, monkeypatch, client).run([an_input(tmp_path)])
+    assert [result.status for result in results] == ["ok"]
+    assert results[0].path.suffix == ".mp3"
+    assert results[0].path.read_bytes() == MP3
+    call = client.calls[0]
+    assert call["path"] == f"v1/text-to-speech/{VOICE}"
+    assert call["params"] == {"output_format": "mp3_44100_128"}
+    assert call["payload"] == {
+        "text": "a paper lantern",
+        "model_id": "eleven_v3",
+        "apply_text_normalization": "auto",
+        "voice_settings": {"stability": 0.5, "similarity_boost": 0.75},
+    }
+
+
+def test_a_wav_format_is_saved_as_wav(tmp_path, monkeypatch):
+    client = FakeClient([WAV])
+    results = make_engine(tmp_path, monkeypatch, client, output_format="wav_44100").run(
+        [an_input(tmp_path)]
+    )
+    assert results[0].path.suffix == ".wav"
+
+
+def test_an_empty_prompt_fails_before_any_call(tmp_path, monkeypatch):
+    client = FakeClient([])
+    results = make_engine(tmp_path, monkeypatch, client).run([an_input(tmp_path, prompt="")])
+    assert results[0].status == "error"
+    assert client.calls == []
+
+
+def test_an_empty_answer_is_an_error(tmp_path, monkeypatch):
+    results = make_engine(tmp_path, monkeypatch, FakeClient([b""])).run([an_input(tmp_path)])
+    assert results[0].status == "error"
+
+
+def test_without_the_key_nothing_is_sent(tmp_path, monkeypatch):
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    client = FakeClient([])
+    engine = make_engine(tmp_path, monkeypatch, client)
+    engine._api_key = None
+    with pytest.raises(EngineError, match="ELEVENLABS_API_KEY"):
+        engine.run([an_input(tmp_path)])
+    assert client.calls == []
+
+
+def test_a_fatal_error_stops_the_batch(tmp_path, monkeypatch):
+    client = FakeClient([ProviderError(401, "unauthorized")])
+    results = make_engine(tmp_path, monkeypatch, client).run(
+        [an_input(tmp_path), an_input(tmp_path)]
+    )
+    assert len(results) == 1
+
+
+def test_the_catalogue_has_only_elevenlabs_models():
+    assert len(load_catalog()) == 7

@@ -1,0 +1,12 @@
+platform: elevenlabs
+media_type: audio
+endpoint: elevenlabs/eleven_v3_conversational
+description: Text to speech with ElevenLabs v3 Conversational
+parameters:
+  stability: 0.5
+  similarity_boost: 0.75
+  voice_id: "aMSt68OGf4xUZAnLpTU8"
+  output_format: "mp3_44100_128"
+  apply_text_normalization: "auto"
+prompt_prefix: ""
+prompt_suffix: ""
