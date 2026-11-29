@@ -1,0 +1,70 @@
+id = "eleven_text_to_sound_v3"
+label = "ElevenLabs Sound Effects v3"
+category = "AUD"
+platform = "elevenlabs"
+endpoint = "elevenlabs/eleven_text_to_sound_v3"
+description = "Sound effects from a text description with ElevenLabs Sound Effects v3"
+
+[pricing]
+note = "unset — take the price from the provider's own pricing page before shipping"
+
+[general]
+kind = "audio"
+api_path = "v1/sound-generation"
+
+[params.prompt_influence]
+label = "Prompt influence"
+type = "number"
+default = 0.3
+min = 0
+max = 1
+note = "How closely to follow the prompt. Higher values follow it more closely with less variation."
+
+[params.loop]
+label = "Loop"
+type = "boolean"
+default = false
+note = "Make the sound effect loop smoothly."
+
+[params.duration_seconds]
+label = "Duration (seconds)"
+type = "number"
+min = 0.5
+max = 30
+note = "Length of the sound effect. When unset ElevenLabs picks the length."
+
+[params.output_format]
+label = "Output format"
+type = "select"
+default = "mp3_44100_128"
+options = [
+  { value = "alaw_8000", label = "alaw_8000" },
+  { value = "mp3_22050_32", label = "mp3_22050_32" },
+  { value = "mp3_24000_48", label = "mp3_24000_48" },
+  { value = "mp3_44100_128", label = "mp3_44100_128" },
+  { value = "mp3_44100_192", label = "mp3_44100_192" },
+  { value = "mp3_44100_32", label = "mp3_44100_32" },
+  { value = "mp3_44100_64", label = "mp3_44100_64" },
+  { value = "mp3_44100_96", label = "mp3_44100_96" },
+  { value = "opus_48000_128", label = "opus_48000_128" },
+  { value = "opus_48000_192", label = "opus_48000_192" },
+  { value = "opus_48000_32", label = "opus_48000_32" },
+  { value = "opus_48000_64", label = "opus_48000_64" },
+  { value = "opus_48000_96", label = "opus_48000_96" },
+  { value = "pcm_16000", label = "pcm_16000" },
+  { value = "pcm_22050", label = "pcm_22050" },
+  { value = "pcm_24000", label = "pcm_24000" },
+  { value = "pcm_32000", label = "pcm_32000" },
+  { value = "pcm_44100", label = "pcm_44100" },
+  { value = "pcm_48000", label = "pcm_48000" },
+  { value = "pcm_8000", label = "pcm_8000" },
+  { value = "ulaw_8000", label = "ulaw_8000" },
+  { value = "wav_16000", label = "wav_16000" },
+  { value = "wav_22050", label = "wav_22050" },
+  { value = "wav_24000", label = "wav_24000" },
+  { value = "wav_32000", label = "wav_32000" },
+  { value = "wav_44100", label = "wav_44100" },
+  { value = "wav_48000", label = "wav_48000" },
+  { value = "wav_8000", label = "wav_8000" },
+]
+note = "Output format of the generated audio, codec_sample_rate_bitrate."

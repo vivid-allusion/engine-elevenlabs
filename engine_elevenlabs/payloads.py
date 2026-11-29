@@ -92,18 +92,25 @@ def build_input(
 VOICE_SETTINGS = ("stability", "similarity_boost", "use_speaker_boost", "style", "speed")
 
 
-def speech_request(payload: dict, model_id: str) -> tuple[str, dict, dict]:
-    """Split the flat payload into ElevenLabs' voice, JSON body and query."""
+def request_parts(payload: dict, model_id: str, api_path: str) -> tuple[str, dict, dict]:
+    """Split the flat payload into ElevenLabs' path, JSON body and query.
+
+    A model with an ``api_path`` posts there; the rest are text to speech,
+    which puts the voice in the path.
+    """
     body = dict(payload)
-    voice_id = body.pop("voice_id", None)
-    if not voice_id:
-        raise EngineError("A text-to-speech run needs a voice_id")
+    path = api_path
+    if not path:
+        voice_id = body.pop("voice_id", None)
+        if not voice_id:
+            raise EngineError("A text-to-speech run needs a voice_id")
+        path = f"v1/text-to-speech/{voice_id}"
     query = {"output_format": body.pop("output_format")} if "output_format" in body else {}
     body["model_id"] = model_id
     settings = {key: body.pop(key) for key in VOICE_SETTINGS if key in body}
     if settings:
         body["voice_settings"] = settings
-    return str(voice_id), body, query
+    return path, body, query
 
 
 def is_unset(value: Any) -> bool:

@@ -113,4 +113,29 @@ def test_a_fatal_error_stops_the_batch(tmp_path, monkeypatch):
 
 
 def test_the_catalogue_has_only_elevenlabs_models():
-    assert len(load_catalog()) == 7
+    assert len(load_catalog()) == 8
+
+
+def test_sound_effects_post_to_sound_generation_and_save_the_sound(tmp_path, monkeypatch):
+    client = FakeClient([WAV])
+    monkeypatch.setattr(Engine, "_client", lambda self: client)
+    spec = load_catalog().get("elevenlabs/eleven_text_to_sound_v3")
+    defaults = {k: v["default"] for k, v in spec.params.items() if "default" in v}
+    profile = {
+        "endpoint": spec.model,
+        "media_type": "audio",
+        "parameters": {**defaults, "output_format": "wav_48000"},
+        "retry_on_429": 0,
+    }
+    results = Engine(profile, tmp_path, api_key="test-key").run([an_input(tmp_path, "a creaking door")])
+    assert results[0].path.suffix == ".wav"
+    assert results[0].path.read_bytes() == WAV
+    call = client.calls[0]
+    assert call["path"] == "v1/sound-generation"
+    assert call["params"] == {"output_format": "wav_48000"}
+    assert call["payload"] == {
+        "text": "a creaking door",
+        "model_id": "eleven_text_to_sound_v3",
+        "prompt_influence": 0.3,
+        "loop": False,
+    }

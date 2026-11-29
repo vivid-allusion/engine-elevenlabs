@@ -31,7 +31,7 @@ from typing import Any
 from . import outputs, tasks, transport
 from .catalog import Catalog, EndpointSpec, load_catalog
 from .datatypes import EngineError, InputFile, OutputFile, ProgressEvent
-from .payloads import build_input, compose_prompt, speech_request
+from .payloads import build_input, compose_prompt, request_parts
 
 
 class Engine:
@@ -173,8 +173,8 @@ class Engine:
 
     def _dispatch(self, payload: dict, spec: EndpointSpec, prefix: str) -> bytes:
         """Send the text, return the speech."""
-        voice_id, body, query = speech_request(payload, spec.model.split("/", 1)[1])
-        return tasks.speak(self._make_request(prefix), voice_id, body, query)
+        path, body, query = request_parts(payload, spec.model.split("/", 1)[1], spec.api_path)
+        return tasks.speak(self._make_request(prefix), path, body, query)
 
     def _make_request(self, prefix: str) -> Callable[..., bytes]:
         """A retrying request function bound to this batch's retry policy."""

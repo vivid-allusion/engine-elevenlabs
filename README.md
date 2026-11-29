@@ -1,13 +1,14 @@
 # engine-elevenlabs
 
-The ElevenLabs engine for Helmer. First slice: text to speech.
+The ElevenLabs engine for Helmer: text to speech and sound effects.
 
 One TOML per active text-to-speech model in `engine_elevenlabs/endpoints/AUD-Models/`
 (`eleven_v4`, `eleven_v4_turbo`, `eleven_v3`, `eleven_v3_conversational`,
 `eleven_multilingual_v2`, `eleven_flash_v2_5`, `eleven_flash_v2`). A run sends
 `POST /v1/text-to-speech/{voice_id}?output_format=...` with the key as `xi-api-key`
 and saves the sound file that comes back in the same response; there is nothing
-to poll. The key is `ELEVENLABS_API_KEY`.
+to poll. Sound effects (`eleven_text_to_sound_v3`) post to
+`/v1/sound-generation` the same way. The key is `ELEVENLABS_API_KEY`.
 
 ```
 python -m pytest -q
