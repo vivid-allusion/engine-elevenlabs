@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .catalog import NON_PAYLOAD_KEYS, PROMPT_KEY, EndpointSpec
+from .catalog import NON_PAYLOAD_KEYS, EndpointSpec
 from .datatypes import EngineError, InputFile
 
 _TRUE = {"true", "yes", "1", "on"}
@@ -68,7 +68,7 @@ def build_input(
     payload: dict[str, Any] = {}
 
     for key, value in params.items():
-        if key in NON_PAYLOAD_KEYS or key == PROMPT_KEY:
+        if key in NON_PAYLOAD_KEYS or key == spec.prompt_key:
             continue
         if is_unset(value):
             continue
@@ -81,7 +81,7 @@ def build_input(
         payload[key] = encode_param(key, value, spec)
 
     if prompt and not spec.prompt_never:
-        payload[PROMPT_KEY] = prompt
+        payload[spec.prompt_key] = prompt
 
     _add_media(payload, profile, spec, item)
     _add_duration(payload, profile, spec, item, warnings)

@@ -1,0 +1,61 @@
+id = "music_v2"
+label = "ElevenLabs Music v2"
+category = "AUD"
+platform = "elevenlabs"
+endpoint = "elevenlabs/music_v2"
+description = "Music from a text prompt with ElevenLabs Music v2"
+
+[pricing]
+note = "unset — take the price from the provider's own pricing page before shipping"
+
+[general]
+kind = "audio"
+api_path = "v1/music"
+prompt_key = "prompt"
+
+[params.music_length_ms]
+label = "Length (ms)"
+type = "integer"
+min = 3000
+max = 600000
+note = "Length of the song in milliseconds. When unset ElevenLabs picks the length."
+
+[params.force_instrumental]
+label = "Instrumental only"
+type = "boolean"
+default = false
+note = "Guarantee that the song has no vocals."
+
+[params.output_format]
+label = "Output format"
+type = "select"
+default = "auto"
+options = [
+  { value = "auto", label = "auto" },
+  { value = "mp3_48000_128", label = "mp3_48000_128" },
+  { value = "mp3_48000_192", label = "mp3_48000_192" },
+  { value = "mp3_48000_240", label = "mp3_48000_240" },
+  { value = "mp3_48000_320", label = "mp3_48000_320" },
+  { value = "mp3_22050_32", label = "mp3_22050_32" },
+  { value = "mp3_24000_48", label = "mp3_24000_48" },
+  { value = "mp3_44100_32", label = "mp3_44100_32" },
+  { value = "mp3_44100_64", label = "mp3_44100_64" },
+  { value = "mp3_44100_96", label = "mp3_44100_96" },
+  { value = "mp3_44100_128", label = "mp3_44100_128" },
+  { value = "mp3_44100_192", label = "mp3_44100_192" },
+  { value = "pcm_8000", label = "pcm_8000" },
+  { value = "pcm_16000", label = "pcm_16000" },
+  { value = "pcm_22050", label = "pcm_22050" },
+  { value = "pcm_24000", label = "pcm_24000" },
+  { value = "pcm_32000", label = "pcm_32000" },
+  { value = "pcm_44100", label = "pcm_44100" },
+  { value = "pcm_48000", label = "pcm_48000" },
+  { value = "ulaw_8000", label = "ulaw_8000" },
+  { value = "alaw_8000", label = "alaw_8000" },
+  { value = "opus_48000_32", label = "opus_48000_32" },
+  { value = "opus_48000_64", label = "opus_48000_64" },
+  { value = "opus_48000_96", label = "opus_48000_96" },
+  { value = "opus_48000_128", label = "opus_48000_128" },
+  { value = "opus_48000_192", label = "opus_48000_192" },
+]
+note = "Output format of the generated audio, codec_sample_rate_bitrate; auto lets ElevenLabs pick."

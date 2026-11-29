@@ -113,7 +113,7 @@ def test_a_fatal_error_stops_the_batch(tmp_path, monkeypatch):
 
 
 def test_the_catalogue_has_only_elevenlabs_models():
-    assert len(load_catalog()) == 8
+    assert len(load_catalog()) == 10
 
 
 def test_sound_effects_post_to_sound_generation_and_save_the_sound(tmp_path, monkeypatch):
@@ -139,3 +139,19 @@ def test_sound_effects_post_to_sound_generation_and_save_the_sound(tmp_path, mon
         "prompt_influence": 0.3,
         "loop": False,
     }
+
+
+@pytest.mark.parametrize("model", ["music_v2_5", "music_v2"])
+def test_music_sends_the_words_as_prompt_and_saves_auto_as_mp3(tmp_path, monkeypatch, model):
+    client = FakeClient([MP3])
+    monkeypatch.setattr(Engine, "_client", lambda self: client)
+    spec = load_catalog().get(f"elevenlabs/{model}")
+    defaults = {k: v["default"] for k, v in spec.params.items() if "default" in v}
+    profile = {"endpoint": spec.model, "media_type": "audio", "parameters": defaults}
+    results = Engine(profile, tmp_path, api_key="test-key").run([an_input(tmp_path, "slow piano")])
+    assert results[0].path.suffix == ".mp3"
+    assert results[0].path.read_bytes() == MP3
+    call = client.calls[0]
+    assert call["path"] == "v1/music"
+    assert call["params"] == {"output_format": "auto"}
+    assert call["payload"] == {"prompt": "slow piano", "model_id": model, "force_instrumental": False}

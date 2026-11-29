@@ -23,6 +23,9 @@ def default_extension(profile: dict, media_type: str) -> str:
     """
     output_format = str((profile.get("parameters") or {}).get("output_format") or "")
     codec = output_format.split("_")[0].lower()
+    # "auto" names no codec; ElevenLabs answers it with MP3 for the music models.
+    if codec == "auto":
+        return ".mp3"
     if codec.isalnum():
         return f".{codec}"
     return DEFAULT_EXTENSIONS.get(media_type, ".png")

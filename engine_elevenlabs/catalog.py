@@ -69,7 +69,7 @@ NON_PAYLOAD_KEYS = frozenset(
     }
 )
 
-#: The provider's prompt field, on every model that takes one.
+#: The provider's prompt field, unless the endpoint TOML names another.
 PROMPT_KEY = "text"
 
 STATUS_VALUES = ("experimental", "beta", "proven")
@@ -92,6 +92,7 @@ class EndpointSpec:
     duration_param_name: str = "duration_seconds"
     prompt_mode: str = "required"
     api_path: str = ""
+    prompt_key: str = PROMPT_KEY
     known: bool = True
     params: dict = field(default_factory=dict)
     status: str = "experimental"
@@ -119,7 +120,7 @@ class EndpointSpec:
         """True when the TOML declares this key anywhere the Engine reads."""
         return (
             key in self.params
-            or key == PROMPT_KEY
+            or key == self.prompt_key
             or key == self.image_url_param
             or key in self.slots
         )
@@ -249,5 +250,6 @@ def _read_spec(path: Path, category: str) -> EndpointSpec | None:
         duration_param_name=str(general.get("duration_param_name") or "duration_seconds"),
         prompt_mode=str(general.get("prompt") or "required"),
         api_path=str(general.get("api_path") or ""),
+        prompt_key=str(general.get("prompt_key") or PROMPT_KEY),
         params=params,
     )
