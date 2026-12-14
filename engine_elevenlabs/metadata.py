@@ -9,3 +9,8 @@ PROVIDER_HOMEPAGE = "https://elevenlabs.io"
 PLATFORM = "elevenlabs"
 API_KEY_ENV_VAR = "ELEVENLABS_API_KEY"
 API_KEY_PATTERN = r".+"
+
+# Where ElevenLabs is reached and paid for: the global internet, not China only.
+SERVICE_REGIONS = ("global",)
+# Countries named in section 15 (Export Control) of https://elevenlabs.io/terms-of-use; the annexed regions of Ukraine are not countries.
+REFUSED_COUNTRIES = ("BY", "CU", "IR", "KP", "RU", "SY")
