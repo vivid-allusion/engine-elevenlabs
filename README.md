@@ -1,6 +1,6 @@
 # engine-elevenlabs
 
-The ElevenLabs engine for Helmer: text to speech, sound effects and music.
+The ElevenLabs engine for the host app: text to speech, sound effects and music.
 
 One TOML per active text-to-speech model in `engine_elevenlabs/endpoints/AUD-Models/`
 (`eleven_v4`, `eleven_v4_turbo`, `eleven_v3`, `eleven_v3_conversational`,
