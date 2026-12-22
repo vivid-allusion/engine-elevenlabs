@@ -3,14 +3,16 @@
 Every wire call the Engine makes goes through this module, so retry hints, the
 provider's error envelope and error classification live in one place.
 
-Standard library only: the skeleton carries no third-party runtime dependency,
-so a new engine can be adopted without adding a package to the fleet.
+Standard library plus certifi: HTTPS is verified against certifi's roots, since
+the system store on a fresh Windows lacks some of them.
 """
 
 from __future__ import annotations
 
+import functools
 import json
 import random
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -159,6 +161,13 @@ def request_with_retry(
     raise last_exc  # pragma: no cover - the loop returns or raises
 
 
+@functools.lru_cache(maxsize=None)
+def _ssl_context() -> ssl.SSLContext:
+    import certifi
+
+    return ssl.create_default_context(cafile=certifi.where())
+
+
 class Client:
     """Minimal client: a JSON request, the reply's bytes. One instance per batch."""
 
@@ -185,7 +194,8 @@ class Client:
             method=method.upper(),
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with urllib.request.urlopen(request, timeout=self.timeout,
+                                        context=_ssl_context()) as response:
                 return response.read()
         except urllib.error.HTTPError as exc:
             raise self._http_error(exc) from None

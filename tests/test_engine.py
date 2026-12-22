@@ -155,3 +155,29 @@ def test_music_sends_the_words_as_prompt_and_saves_auto_as_mp3(tmp_path, monkeyp
     assert call["path"] == "v1/music"
     assert call["params"] == {"output_format": "auto"}
     assert call["payload"] == {"prompt": "slow piano", "model_id": model, "force_instrumental": False}
+
+
+def test_request_bytes_passes_an_ssl_context_to_urlopen(monkeypatch):
+    from engine_elevenlabs import transport
+
+    sentinel = object()
+    seen = {}
+
+    class Reply:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            return MP3
+
+    def fake_urlopen(request, timeout=None, context=None):
+        seen["context"] = context
+        return Reply()
+
+    monkeypatch.setattr(transport, "_ssl_context", lambda: sentinel)
+    monkeypatch.setattr(transport.urllib.request, "urlopen", fake_urlopen)
+    assert transport.Client("test-key").request_bytes("GET", "v1/x") == MP3
+    assert seen["context"] is sentinel
