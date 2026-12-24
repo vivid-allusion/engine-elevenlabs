@@ -6,7 +6,9 @@ endpoint = "elevenlabs/music_v2_5"
 description = "Music from a text prompt with ElevenLabs Music v2.5"
 
 [pricing]
-note = "unset — take the price from the provider's own pricing page before shipping"
+cost_per_second = 0.0025
+currency = "USD"
+note = "ElevenLabs pricing page, per minute"
 
 [general]
 kind = "audio"

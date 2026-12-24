@@ -6,7 +6,9 @@ endpoint = "elevenlabs/eleven_text_to_sound_v3"
 description = "Sound effects from a text description with ElevenLabs Sound Effects v3"
 
 [pricing]
-note = "unset — take the price from the provider's own pricing page before shipping"
+cost_per_second = 0.002
+currency = "USD"
+note = "ElevenLabs pricing page, per minute"
 
 [general]
 kind = "audio"
