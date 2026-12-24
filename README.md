@@ -18,4 +18,7 @@ python -m pytest -q
 Two suites run: this engine's own tests, and the shared conformance suite
 (`engine-conformance`). No test calls ElevenLabs.
 
-Pricing in each entry is unset until taken from ElevenLabs' own pricing page.
+Sound effects and the two music entries carry a price: $0.002 a second ($0.12
+a minute) for sound effects, $0.0025 a second ($0.15 a minute) for music. The
+seven speech entries do not, because ElevenLabs prices speech by the character,
+which neither `base_cost` nor `cost_per_second` can hold.
