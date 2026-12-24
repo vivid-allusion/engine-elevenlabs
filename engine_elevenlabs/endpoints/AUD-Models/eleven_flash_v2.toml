@@ -86,7 +86,12 @@ note = "Adjusts the speed of the voice. 1.0 is the default speed, below 1.0 slow
 
 [params.language_code]
 label = "Language code"
-type = "text"
+type = "select"
+default = "auto"
+options = [
+  { value = "en", label = "English (en)" },
+  { value = "auto", label = "Automatic" },
+]
 note = "ISO 639-1 language code used to enforce a language for the model and text normalization. Ignored if the model does not support it."
 
 [params.seed]

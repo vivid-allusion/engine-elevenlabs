@@ -70,8 +70,8 @@ def build_input(
     for key, value in params.items():
         if key in NON_PAYLOAD_KEYS or key == spec.prompt_key:
             continue
-        if is_unset(value):
-            continue
+        if is_unset(value) or (key == "language_code" and value == "auto"):
+            continue  # ElevenLabs has no 'auto' code; leaving it out is automatic detection
         if spec.known and not spec.declares(key):
             warnings.append(
                 f"{spec.model} does not declare '{key}' — dropped "

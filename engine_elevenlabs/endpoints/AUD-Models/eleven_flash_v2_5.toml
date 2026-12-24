@@ -86,7 +86,43 @@ note = "Adjusts the speed of the voice. 1.0 is the default speed, below 1.0 slow
 
 [params.language_code]
 label = "Language code"
-type = "text"
+type = "select"
+default = "auto"
+options = [
+  { value = "ar", label = "Arabic (ar)" },
+  { value = "bg", label = "Bulgarian (bg)" },
+  { value = "hr", label = "Croatian (hr)" },
+  { value = "cs", label = "Czech (cs)" },
+  { value = "da", label = "Danish (da)" },
+  { value = "nl", label = "Dutch (nl)" },
+  { value = "en", label = "English (en)" },
+  { value = "fil", label = "Filipino (fil)" },
+  { value = "fi", label = "Finnish (fi)" },
+  { value = "fr", label = "French (fr)" },
+  { value = "de", label = "German (de)" },
+  { value = "el", label = "Greek (el)" },
+  { value = "hi", label = "Hindi (hi)" },
+  { value = "hu", label = "Hungarian (hu)" },
+  { value = "id", label = "Indonesian (id)" },
+  { value = "it", label = "Italian (it)" },
+  { value = "ja", label = "Japanese (ja)" },
+  { value = "ko", label = "Korean (ko)" },
+  { value = "ms", label = "Malay (ms)" },
+  { value = "zh", label = "Mandarin Chinese (zh)" },
+  { value = "no", label = "Norwegian (no)" },
+  { value = "pl", label = "Polish (pl)" },
+  { value = "pt", label = "Portuguese (pt)" },
+  { value = "ro", label = "Romanian (ro)" },
+  { value = "ru", label = "Russian (ru)" },
+  { value = "sk", label = "Slovak (sk)" },
+  { value = "es", label = "Spanish (es)" },
+  { value = "sv", label = "Swedish (sv)" },
+  { value = "ta", label = "Tamil (ta)" },
+  { value = "tr", label = "Turkish (tr)" },
+  { value = "uk", label = "Ukrainian (uk)" },
+  { value = "vi", label = "Vietnamese (vi)" },
+  { value = "auto", label = "Automatic" },
+]
 note = "ISO 639-1 language code used to enforce a language for the model and text normalization. Ignored if the model does not support it."
 
 [params.seed]
