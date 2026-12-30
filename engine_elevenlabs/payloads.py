@@ -89,7 +89,7 @@ def build_input(
 
 
 #: Body fields that ElevenLabs reads inside ``voice_settings``, not at the top.
-VOICE_SETTINGS = ("stability", "similarity_boost", "use_speaker_boost", "style", "speed")
+VOICE_SETTINGS = ("stability", "similarity_boost", "use_speaker_boost", "style", "speed", "clone_strength")
 
 
 def request_parts(payload: dict, model_id: str, api_path: str) -> tuple[str, dict, dict]:

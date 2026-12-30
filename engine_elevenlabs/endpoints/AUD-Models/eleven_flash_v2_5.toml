@@ -64,6 +64,8 @@ options = [
   { value = "wav_24000", label = "wav_24000" },
   { value = "wav_32000", label = "wav_32000" },
   { value = "wav_44100", label = "wav_44100" },
+  { value = "wav_48000", label = "wav_48000" },
+  { value = "wav_8000", label = "wav_8000" },
 ]
 note = "Output format of the generated audio, codec_sample_rate_bitrate."
 
@@ -152,3 +154,13 @@ options = [
   { value = "off", label = "off" },
 ]
 note = "'auto' lets the system decide whether to normalize text (e.g. spell out numbers); 'on' always does; 'off' never does."
+
+[params.use_pvc_as_ivc]
+label = "Use pvc as ivc"
+type = "boolean"
+note = "Whether to use the IVC version of a professional voice. This may improve expressiveness and reduce latency."
+
+[params.apply_language_text_normalization]
+label = "Apply language text normalization"
+type = "boolean"
+note = "This parameter controls language text normalization. This helps with proper pronunciation of text in some supported languages. WARNING: This parameter can heavily increase the latency of the request. Currently only supported for Japanese."

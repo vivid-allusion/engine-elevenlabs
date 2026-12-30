@@ -61,3 +61,20 @@ options = [
   { value = "opus_48000_192", label = "opus_48000_192" },
 ]
 note = "Output format of the generated audio, codec_sample_rate_bitrate; auto lets ElevenLabs pick."
+
+[params.seed]
+label = "Seed"
+type = "integer"
+min = 0
+max = 2147483647
+note = "Random seed to initialize the music generation process. Providing the same seed with the same parameters can help achieve more consistent results, but exact reproducibility is not guaranteed and outputs may change across system updates. Cannot be used in conjunction with prompt."
+
+[params.store_for_inpainting]
+label = "Store for inpainting"
+type = "boolean"
+note = "Whether to store the generated song for inpainting."
+
+[params.sign_with_c2pa]
+label = "Sign with c2pa"
+type = "boolean"
+note = "Whether to sign the generated song with C2PA. Applicable only for mp3 files."
