@@ -14,6 +14,7 @@ import json
 import random
 import ssl
 import time
+import uuid
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -142,13 +143,15 @@ def request_with_retry(
     base_delay: float,
     headers: dict[str, str] | None = None,
     params: dict[str, str] | None = None,
+    form: dict[str, str] | None = None,
     on_retry: "Callable[[int, int, float, bool], None] | None" = None,
 ) -> bytes:
     """One request, retried while the failure is transient."""
     last_exc: Exception | None = None
     for attempt in range(retries + 1):
         try:
-            return client.request_bytes(method, path, payload, headers=headers, params=params)
+            extra = {"form": form} if form is not None else {}
+            return client.request_bytes(method, path, payload, headers=headers, params=params, **extra)
         except Exception as exc:  # noqa: BLE001 - re-raised below
             if not is_retryable(exc) or attempt >= retries:
                 raise
@@ -159,6 +162,28 @@ def request_with_retry(
                 on_retry(attempt + 1, retries, sleep, long_backoff)
             time.sleep(sleep)
     raise last_exc  # pragma: no cover - the loop returns or raises
+
+
+def multipart(fields: dict[str, str]) -> tuple[bytes, str]:
+    """A multipart/form-data body of text fields, and its Content-Type."""
+    boundary = uuid.uuid4().hex
+    body = b"".join(
+        f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
+        for name, value in fields.items()
+    ) + f"--{boundary}--\r\n".encode()
+    return body, f"multipart/form-data; boundary={boundary}"
+
+
+def download(url: str, timeout: float = DOWNLOAD_TIMEOUT) -> bytes:
+    """Fetch a signed link. No key is sent: the link carries its own."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout, context=_ssl_context()) as response:
+            return response.read()
+    except urllib.error.HTTPError as exc:
+        raise ProviderError(exc.code, f"Download failed: HTTP {exc.code} {exc.reason}") from None
+    except urllib.error.URLError as exc:
+        raise ProviderError(0, f"Download failed: {exc.reason}") from None
 
 
 @functools.lru_cache(maxsize=None)
@@ -184,13 +209,17 @@ class Client:
 
     def request_bytes(self, method: str, path: str, payload: dict | None = None,
                      *, headers: dict[str, str] | None = None,
-                     params: dict[str, str] | None = None) -> bytes:
+                     params: dict[str, str] | None = None,
+                     form: dict[str, str] | None = None) -> bytes:
         url = f"{self.base_url}/{path.lstrip('/')}"
         if params:
             url = f"{url}?{urlencode(params)}"
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
+        extra = dict(headers or {})
+        if form is not None:
+            data, extra["Content-Type"] = multipart(form)
         request = urllib.request.Request(
-            url, data=data, headers={**self._headers, **(headers or {})},
+            url, data=data, headers={**self._headers, **extra},
             method=method.upper(),
         )
         try:

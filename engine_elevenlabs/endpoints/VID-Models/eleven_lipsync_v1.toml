@@ -1,0 +1,14 @@
+id = "elevenlabs/eleven_lipsync_v1"
+label = "ElevenLabs Lipsync v1"
+category = "VID"
+platform = "elevenlabs"
+endpoint = "elevenlabs/eleven_lipsync_v1"
+description = "Re-times the lips of a video to its own sound, or to a new sound track"
+
+[general]
+kind = "video"
+api_path = "v1/lipsync"
+prompt = "none"
+image_url_param = "video_url"
+required_slots = ["video_url"]
+slots = ["audio_url"]

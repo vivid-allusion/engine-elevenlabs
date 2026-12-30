@@ -22,3 +22,6 @@ Sound effects and the two music entries carry a price: $0.002 a second ($0.12
 a minute) for sound effects, $0.0025 a second ($0.15 a minute) for music. The
 seven speech entries do not, because ElevenLabs prices speech by the character,
 which neither `base_cost` nor `cost_per_second` can hold.
+
+The one video model is `eleven_lipsync_v1` (ElevenLabs Lipsync): a video, and optionally a new sound
+as `audio_url`, go to `POST /v1/lipsync`; the job is polled and the synced `.mp4` saved.

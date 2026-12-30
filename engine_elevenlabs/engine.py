@@ -172,7 +172,16 @@ class Engine:
     # ── provider calls ────────────────────────────────────────────────────
 
     def _dispatch(self, payload: dict, spec: EndpointSpec, prefix: str) -> bytes:
-        """Send the text, return the speech."""
+        """Send the text, return the speech; or run the lipsync job, return the video."""
+        if spec.api_path == "v1/lipsync":
+            form = {**payload, "model_id": spec.model.split("/", 1)[1]}
+            return tasks.lipsync(
+                self._make_request(prefix),
+                spec.api_path,
+                form,
+                float(self._profile.get("poll_interval", 5)),
+                float(self._profile.get("poll_timeout", 600)),
+            )
         path, body, query = request_parts(payload, spec.model.split("/", 1)[1], spec.api_path)
         return tasks.speak(self._make_request(prefix), path, body, query)
 
@@ -190,6 +199,7 @@ class Engine:
             *,
             headers: dict[str, str] | None = None,
             params: dict[str, str] | None = None,
+            form: dict[str, str] | None = None,
         ) -> bytes:
             return transport.request_with_retry(
                 self._client(),
@@ -198,6 +208,7 @@ class Engine:
                 payload,
                 headers=headers,
                 params=params,
+                form=form,
                 retries=int(self._profile.get("retry_on_429", 4)),
                 base_delay=float(self._profile.get("retry_base_delay", 2.0)),
                 on_retry=note,
